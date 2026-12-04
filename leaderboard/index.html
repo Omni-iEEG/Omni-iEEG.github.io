@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omni-iEEG leaderboard</title>
+<meta name="description" content="Results on the official Omni-iEEG test split: pathological event classification, pathological brain region identification and three exploratory tasks.">
+<link rel="canonical" href="https://omni-ieeg.github.io/leaderboard/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310243a'/%3E%3Cpath d='M3 18h7l3-10 4 17 3-10h3c2 0 2 3 4 3h2' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/v2/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/v2/css/site.css">
+</head>
+<body class="theme-omni" id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="../omni-ieeg/" aria-label="Omni-iEEG project page">
+      <svg viewBox="0 0 34 20" aria-hidden="true"><path d="M1 12h7l3-9 4 15 3-9h4c2 0 2 3 4 3h7" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      Omni-iEEG
+    </a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="nav__menu" id="menu">
+      <ul class="nav__links">
+        <li><a href="#task1">Event classification</a></li>
+        <li><a href="#task2">Brain region identification</a></li>
+        <li><a href="#exploratory">Exploratory tasks</a></li>
+        <li><a href="#submit">Submit</a></li>
+      </ul>
+      <div class="nav__out">
+        <a href="../omni-ieeg/">Project page</a>
+        <a href="../">Lab projects</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <header class="lb-head">
+      <h1>Leaderboard</h1>
+      <p>Results on the official Omni-iEEG test split. Higher is better for every metric. Select a column heading to sort by it.</p>
+      <div class="lb-tools">
+        <span>Show results from</span>
+        <div class="seg" id="src-seg" role="group" aria-label="Source of results">
+          <button data-key="all" aria-pressed="true">Both papers</button>
+          <button data-key="omni" aria-pressed="false">Omni-iEEG paper</button>
+          <button data-key="phase" aria-pressed="false">PHASE paper</button>
+        </div>
+      </div>
+      <div class="lb-top" id="lb-top" aria-live="polite"></div>
+    </header>
+
+    <section class="lb-block" id="task1">
+      <h2>Task 1: pathological event classification</h2>
+      <p>Three classes: artifact, HFO without spike, HFO with spike. Metrics are macro-averaged. A dash means the source paper did not report that metric.</p>
+      <div class="plate scrollx"><div id="tbl-t1"></div></div>
+    </section>
+
+    <section class="lb-block" id="task2">
+      <h2>Task 2: pathological brain region identification</h2>
+      <p>Channel AUC measures how well a model separates seizure onset zone channels from preserved channels in seizure-free patients. Outcome AUC measures whether its resection ratio predicts seizure freedom after surgery. A model should do well on both.</p>
+      <div class="plate scrollx"><div id="tbl-t2"></div></div>
+    </section>
+
+    <section class="lb-block" id="exploratory">
+      <h2>Exploratory tasks</h2>
+      <p>F1 is macro-averaged. Acc is balanced accuracy.</p>
+      <div class="lb-two">
+        <div><h3>Anatomical location, 5 lobes</h3><div class="plate scrollx"><div id="tbl-l5"></div></div></div>
+        <div><h3>Anatomical location, 12 regions</h3><div class="plate scrollx"><div id="tbl-r12"></div></div></div>
+        <div><h3>Ictal period</h3><div class="plate scrollx"><div id="tbl-ictal"></div></div></div>
+        <div><h3>Sleep or awake</h3><div class="plate scrollx"><div id="tbl-sleep"></div></div></div>
+      </div>
+    </section>
+
+    <section class="lb-block" id="submit">
+      <h2>Sources and submissions</h2>
+      <p><span class="tag tag--omni" style="margin-left:0">Omni-iEEG</span> rows are the baselines reported in <a href="https://openreview.net/forum?id=rv9lQpY5cG">the Omni-iEEG paper</a> (Tables 4, 5 and 8). <span class="tag tag--phase">PHASE</span> rows are reported in <a href="https://arxiv.org/abs/2609.36087">the PHASE paper</a> (Table 1), which evaluated PHASE-T and three released foundation models on the same splits. Frozen models were scored with a linear probe; BaRISTA and MVPFormer were run one channel at a time.</p>
+      <p>To add results, evaluate on the official test split with the scripts in the <a href="https://github.com/Omni-iEEG/Omni-iEEG">code repository</a> and email <a href="mailto:chenda@ucla.edu">chenda@ucla.edu</a> with your numbers and a link to the paper or code.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span>iEEG research at the UCLA Roychowdhury Lab</span>
+    <span><a href="../">Lab projects</a> &nbsp; <a href="../omni-ieeg/">Omni-iEEG</a> &nbsp; <a href="../phase/">PHASE</a></span>
+  </div>
+</footer>
+
+<script src="../assets/v2/js/site.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.Site, doc = document;
+  var FT = 'Foundation model, fine-tuned', FR = 'Foundation model, frozen', SEG = 'Segment-based', EV = 'Event-based', TS = 'Time-series model', TF = 'Time\u2013frequency CNN';
+  var N = null; // not reported
+
+  var T1 = [
+    { m: 'PHASE-T', k: FT, s: 'phase', p: N, r: N, f1: 0.8188, auc: N },
+    { m: 'PHASE-T', k: FR, s: 'phase', p: N, r: N, f1: 0.8138, auc: N },
+    { m: 'PyHFO-Omni', k: TF, s: 'omni', p: 0.8025, r: 0.8110, f1: 0.8061, auc: 0.9390 },
+    { m: 'BrainBERT', k: FR, s: 'phase', p: N, r: N, f1: 0.7937, auc: N },
+    { m: 'PatchTST Transformer', k: TS, s: 'omni', p: 0.7757, r: 0.7686, f1: 0.7726, auc: 0.9311 },
+    { m: 'TimesNet', k: TS, s: 'omni', p: 0.7589, r: 0.7726, f1: 0.7652, auc: 0.9221 },
+    { m: 'LSTM + Attention', k: TS, s: 'omni', p: 0.7352, r: 0.7359, f1: 0.7338, auc: 0.9109 },
+    { m: 'BaRISTA', k: FR, s: 'phase', p: N, r: N, f1: 0.6050, auc: N },
+    { m: 'MVPFormer', k: FR, s: 'phase', p: N, r: N, f1: 0.4347, auc: N }
+  ];
+  var T2 = [
+    { m: 'PHASE-T', k: FT, s: 'phase', p: N, r: N, f1: N, sp: N, ch: 0.8502, out: 0.7713 },
+    { m: 'PHASE-T', k: FR, s: 'phase', p: N, r: N, f1: N, sp: N, ch: 0.8394, out: 0.6369 },
+    { m: 'TimeConv-CNN', k: SEG, s: 'omni', p: 0.6259, r: 0.7454, f1: 0.6469, sp: 0.8230, ch: 0.8061, out: 0.7380 },
+    { m: 'BrainBERT', k: FR, s: 'phase', p: N, r: N, f1: N, sp: N, ch: 0.8055, out: 0.6017 },
+    { m: 'SEEG-NET', k: SEG, s: 'omni', p: 0.5790, r: 0.7169, f1: 0.5259, sp: 0.6049, ch: 0.7850, out: 0.5952 },
+    { m: 'CLAP', k: SEG, s: 'omni', p: 0.5936, r: 0.6997, f1: 0.6009, sp: 0.7823, ch: 0.7684, out: 0.6770 },
+    { m: 'PyHFO-Omni', k: EV, s: 'omni', p: 0.5799, r: 0.6991, f1: 0.5635, sp: 0.6951, ch: 0.7351, out: 0.7438 },
+    { m: 'BaRISTA', k: FR, s: 'phase', p: N, r: N, f1: N, sp: N, ch: 0.6949, out: 0.5739 },
+    { m: 'eHFO', k: EV, s: 'omni', p: 0.6053, r: 0.6466, f1: 0.6195, sp: 0.4101, ch: 0.6611, out: 0.4521 },
+    { m: 'MVPFormer', k: FR, s: 'phase', p: N, r: N, f1: N, sp: N, ch: 0.6604, out: 0.5878 },
+    { m: 'PyHFO', k: EV, s: 'omni', p: 0.6000, r: 0.6431, f1: 0.6140, sp: 0.4089, ch: 0.6557, out: 0.4972 }
+  ];
+  function ex(rows) {
+    return rows.map(function (r) { return { m: r[0], k: r[1], s: r[2], f1: r[3], acc: r[4] }; });
+  }
+  var L5 = ex([
+    ['PHASE-T', FT, 'phase', 0.5134, N], ['PHASE-T', FR, 'phase', 0.4822, N], ['TimeConv-CNN', SEG, 'omni', 0.4788, 0.4708],
+    ['CLAP', SEG, 'omni', 0.4750, 0.4894], ['BrainBERT', FR, 'phase', 0.4054, N], ['BaRISTA', FR, 'phase', 0.3006, N],
+    ['SEEG-NET', SEG, 'omni', 0.2520, 0.2550], ['MVPFormer', FR, 'phase', 0.2423, N]
+  ]);
+  var R12 = ex([
+    ['PHASE-T', FT, 'phase', 0.3572, N], ['CLAP', SEG, 'omni', 0.3540, 0.3897], ['PHASE-T', FR, 'phase', 0.3398, N],
+    ['TimeConv-CNN', SEG, 'omni', 0.3087, 0.3215], ['BrainBERT', FR, 'phase', 0.2592, N], ['BaRISTA', FR, 'phase', 0.1658, N],
+    ['SEEG-NET', SEG, 'omni', 0.1081, 0.1853], ['MVPFormer', FR, 'phase', 0.1069, N]
+  ]);
+  var ICT = ex([
+    ['PHASE-T', FT, 'phase', 0.9327, N], ['CLAP', SEG, 'omni', 0.9245, 0.9323], ['PHASE-T', FR, 'phase', 0.8958, N],
+    ['TimeConv-CNN', SEG, 'omni', 0.8533, 0.8720], ['BrainBERT', FR, 'phase', 0.8323, N], ['MVPFormer', FR, 'phase', 0.8311, N],
+    ['SEEG-NET', SEG, 'omni', 0.7526, 0.7624], ['BaRISTA', FR, 'phase', 0.7428, N]
+  ]);
+  var SLP = ex([
+    ['PHASE-T', FT, 'phase', 0.8150, N], ['PHASE-T', FR, 'phase', 0.7413, N], ['CLAP', SEG, 'omni', 0.7225, 0.9331],
+    ['BaRISTA', FR, 'phase', 0.7213, N], ['TimeConv-CNN', SEG, 'omni', 0.7118, 0.9291], ['BrainBERT', FR, 'phase', 0.6941, N],
+    ['SEEG-NET', SEG, 'omni', 0.6773, 0.6421], ['MVPFormer', FR, 'phase', 0.5404, N]
+  ]);
+
+  var source = 'all';
+  var tables = [];
+
+  function makeTable(hostId, rows, cols, sortKey, small) {
+    var host = doc.getElementById(hostId);
+    var st = { key: sortKey, dir: -1 };
+    function visible() { return rows.filter(function (r) { return source === 'all' || r.s === source; }); }
+    function render() {
+      var vis = visible();
+      vis.sort(function (a, b) {
+        var x = a[st.key], y = b[st.key];
+        if (x === null && y === null) return 0;
+        if (x === null) return 1;
+        if (y === null) return -1;
+        return st.dir * (x - y);
+      });
+      var best = {};
+      cols.forEach(function (c) {
+        var mx = -Infinity;
+        vis.forEach(function (r) { if (r[c.key] !== null && r[c.key] > mx) mx = r[c.key]; });
+        best[c.key] = mx;
+      });
+      var t = S.el('table', 'tbl');
+      var thead = S.el('thead'), hr = S.el('tr');
+      hr.appendChild(S.el('th', 'rank', '#'));
+      hr.appendChild(S.el('th', 'l', 'Model'));
+      if (!small) hr.appendChild(S.el('th', 'l', 'Kind'));
+      cols.forEach(function (c) {
+        var th = S.el('th');
+        var b = S.el('button', '', c.label);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          if (st.key === c.key) st.dir = -st.dir; else { st.key = c.key; st.dir = -1; }
+          render();
+        });
+        th.appendChild(b);
+        if (st.key === c.key) th.setAttribute('aria-sort', st.dir < 0 ? 'descending' : 'ascending');
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr); t.appendChild(thead);
+      var tb = S.el('tbody');
+      vis.forEach(function (r, i) {
+        var tr = S.el('tr');
+        tr.appendChild(S.el('td', 'rank l num', r[st.key] === null ? '' : String(i + 1)));
+        var name = S.el('td', 'l');
+        name.appendChild(S.el('strong', '', r.m));
+        if (small) name.appendChild(doc.createTextNode(r.k === FT ? ', fine-tuned' : r.k === FR ? ', frozen' : ''));
+        name.appendChild(S.el('span', 'tag tag--' + r.s, r.s === 'omni' ? 'Omni-iEEG' : 'PHASE'));
+        tr.appendChild(name);
+        if (!small) tr.appendChild(S.el('td', 'l muted', r.k));
+        cols.forEach(function (c) {
+          var v = r[c.key];
+          var td = S.el('td', v === null ? 'dim' : (v === best[c.key] ? 'best' : ''), v === null ? '–' : v.toFixed(4));
+          if (c.key === st.key && v !== null) {
+            td.className += ' barcell';
+            var bar = S.el('i');
+            bar.style.width = Math.max(0, Math.min(1, v)) * 100 + '%';
+            td.appendChild(bar);
+          }
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      host.innerHTML = '';
+      host.appendChild(t);
+    }
+    tables.push(render);
+    render();
+  }
+
+  var MET = { p: 'Precision', r: 'Recall', f1: 'F1', auc: 'AUC', sp: 'Specificity', ch: 'Channel AUC', out: 'Outcome AUC', acc: 'Acc' };
+  function cols(keys) { return keys.map(function (k) { return { key: k, label: MET[k] }; }); }
+
+  makeTable('tbl-t1', T1, cols(['p', 'r', 'f1', 'auc']), 'f1');
+  makeTable('tbl-t2', T2, cols(['p', 'r', 'f1', 'sp', 'ch', 'out']), 'ch');
+  makeTable('tbl-l5', L5, cols(['f1', 'acc']), 'f1', true);
+  makeTable('tbl-r12', R12, cols(['f1', 'acc']), 'f1', true);
+  makeTable('tbl-ictal', ICT, cols(['f1', 'acc']), 'f1', true);
+  makeTable('tbl-sleep', SLP, cols(['f1', 'acc']), 'f1', true);
+
+  function leaders() {
+    var host = doc.getElementById('lb-top');
+    var items = [
+      ['Event classification F1', T1, 'f1'], ['Channel AUC', T2, 'ch'], ['Outcome AUC', T2, 'out'], ['Ictal period F1', ICT, 'f1']
+    ];
+    host.innerHTML = '';
+    items.forEach(function (it) {
+      var top = null;
+      it[1].forEach(function (r) {
+        if (source !== 'all' && r.s !== source) return;
+        if (r[it[2]] !== null && (top === null || r[it[2]] > top[it[2]])) top = r;
+      });
+      var d = S.el('div');
+      d.appendChild(S.el('span', '', it[0]));
+      d.appendChild(S.el('b', '', top ? top[it[2]].toFixed(4) : '–'));
+      d.appendChild(S.el('small', '', top ? top.m + (top.k === FT ? ', fine-tuned' : top.k === FR ? ', frozen' : '') : ''));
+      host.appendChild(d);
+    });
+  }
+  leaders();
+  S.segmented(doc.getElementById('src-seg'), function (key) {
+    source = key;
+    tables.forEach(function (r) { r(); });
+    leaders();
+    if (S.scrollHints) S.scrollHints();
+  });
+})();
+</script>
+</body>
+</html>

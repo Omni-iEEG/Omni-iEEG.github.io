@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHASE: a physiology-guided hierarchical foundation model for intracranial EEG</title>
+<meta name="description" content="PHASE learns intracranial EEG representations by predicting measurable physiology alongside masked latent prediction. Pretrained on 222 participants from nine clinical sites; state of the art on all five Omni-iEEG clinical tasks after fine-tuning.">
+<link rel="canonical" href="https://omni-ieeg.github.io/phase/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PHASE: a physiology-guided hierarchical foundation model for intracranial EEG">
+<meta property="og:description" content="A foundation model for iEEG that makes measurable physiology an explicit learning target, within each channel and across channels.">
+<meta property="og:url" content="https://omni-ieeg.github.io/phase/">
+<meta property="og:image" content="https://omni-ieeg.github.io/assets/teaser/phase.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f8b8d'/%3E%3Cpath d='M3 18h7l3-10 4 17 3-10h3c2 0 2 3 4 3h2' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/v2/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/v2/css/site.css">
+</head>
+<body class="theme-phase" id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="PHASE, top of page">
+      <svg viewBox="0 0 34 20" aria-hidden="true"><path d="M1 12h7l3-9 4 15 3-9h4c2 0 2 3 4 3h7" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      PHASE
+    </a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="nav__menu" id="menu">
+      <ul class="nav__links">
+        <li><a href="#idea">Idea</a></li>
+        <li><a href="#model">Model</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#learned">What it learned</a></li>
+        <li><a href="#data">Pretraining</a></li>
+        <li><a href="#cite">Cite</a></li>
+      </ul>
+      <div class="nav__out">
+        <a href="../omni-ieeg/">Omni-iEEG</a>
+        <a href="../">Lab projects</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <span class="hero__venue">arXiv preprint, 2026</span>
+    <h1 class="hero__title">PHASE</h1>
+    <p class="hero__sub">A physiology-guided hierarchical foundation model for intracranial EEG</p>
+    <div class="actions">
+      <a class="btn btn--solid" href="https://arxiv.org/abs/2609.36087">Read the paper</a>
+      <a class="btn" aria-disabled="true" tabindex="-1">Code <small>coming soon</small></a>
+      <a class="btn" aria-disabled="true" tabindex="-1">Model weights <small>coming soon</small></a>
+      <a class="btn" href="../leaderboard/">Omni-iEEG leaderboard</a>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="band__bar">
+      <span class="key"><i></i>Signal the model sees</span>
+      <span class="key key--mask"><i></i>Masked span</span>
+      <span class="key key--pred"><i></i>Predicted from context</span>
+      <button class="band__pause" type="button">Pause</button>
+    </div>
+    <canvas class="band__canvas" data-montage="masked" role="img" aria-label="Animated illustration of masked pretraining: spans of each iEEG channel are hidden and a dashed line shows the model's prediction for the hidden part."></canvas>
+    <p class="band__note">Synthetic traces, drawn to show how pretraining hides spans of each channel. They are not patient recordings or model output.</p>
+  </div>
+
+  <div class="facts">
+    <div class="wrap facts__in">
+      <div class="fact"><b class="num" data-count="222">222</b><span>participants in the pretraining corpus</span></div>
+      <div class="fact"><b class="num">9</b><span>clinical sites, clinical monitoring and listening tasks</span></div>
+      <div class="fact"><b class="num" data-count="60" data-suffix=" s">60 s</b><span>of context per input, at 1 kHz</span></div>
+      <div class="fact"><b class="num">5 of 5</b><span>Omni-iEEG clinical tasks led after fine-tuning</span></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="people">
+      <p class="people__names">
+        <a href="https://scholar.google.com/citations?user=VESaC8wAAAAJ&amp;hl=en">Yipeng Zhang</a><sup>1</sup>,
+        <a href="https://chendaduan.com/">Chenda Duan</a><sup>1</sup>,
+        <a href="https://www.linkedin.com/in/yuanyi-ding-4a981a132/">Yuanyi Ding</a><sup>1</sup>,
+        Tianyi Wang<sup>1</sup>,
+        <a href="https://scholar.google.com/citations?user=HN3W_xwAAAAJ&amp;hl=en">Atsuro Daida</a><sup>2</sup>,
+        Masaki Izumi<sup>2</sup>, Yuta Tanoue<sup>2</sup>, Naoto Kuroda<sup>3</sup>, Shaun A. Hussain<sup>2</sup>, Nishant Sinha<sup>4</sup>, Eishi Asano<sup>3</sup>,
+        <a href="https://www.uclahealth.org/providers/hiroki-nariai">Hiroki Nariai</a><sup>2</sup>,
+        <a href="https://www.vwaniroychowdhury.com/">Vwani Roychowdhury</a><sup>1</sup>
+      </p>
+      <p class="people__aff"><sup>1</sup> UCLA Samueli School of Engineering &nbsp; <sup>2</sup> UCLA Mattel Children’s Hospital, David Geffen School of Medicine &nbsp; <sup>3</sup> Children’s Hospital of Michigan, Wayne State University School of Medicine &nbsp; <sup>4</sup> University of Pennsylvania</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--first" id="idea">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>Clinicians read physiology from the signal. PHASE is trained to predict it.</h2>
+    </div>
+    <div class="sec__body">
+      <p class="lead">Waveform shape, band power, amplitude and high-frequency activity carry much of what iEEG tasks depend on. Clinicians and neuroscientists have long read these properties directly from the trace.</p>
+      <p>Earlier iEEG foundation models learn by reconstructing or predicting their own input. Whether the representation keeps these physiological properties is left to chance. On a broad clinical benchmark, those models stay below task-specific models when used frozen.</p>
+      <p>PHASE keeps masked latent prediction and adds a second objective: at every 32 ms token, predict a compact set of quantities measured from the signal itself. The targets need no expert labels.</p>
+
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="blk">
+      <h3>The 84 targets for one token</h3>
+      <p>Move across the trace to pick a token. The three panels show the targets PHASE would be asked to predict for that position.</p>
+    </div>
+      <div class="demo">
+      <div class="demo__top"><canvas id="demo-wave" tabindex="0" role="img" aria-label="A 2.4 second synthetic iEEG trace with a movable 128 millisecond patch. Use the left and right arrow keys to move the patch."></canvas></div>
+      <div class="demo__grid">
+        <div class="demo__cell">
+          <h4>Wavelet power, 64 values</h4>
+          <p>Morlet wavelets at 24 log-spaced frequencies from 2 to 80 Hz and 40 linear ones up to 450 Hz.</p>
+          <canvas id="demo-w" aria-hidden="true"></canvas>
+        </div>
+        <div class="demo__cell">
+          <h4>Amplitude, 4 values</h4>
+          <p>Measured on the 128 ms patch.</p>
+          <div class="amp" id="demo-a"></div>
+        </div>
+        <div class="demo__cell">
+          <h4>High-frequency power, 16 values</h4>
+          <p>Fourier power in the ripple (80–250 Hz) and fast-ripple (250–450 Hz) ranges.</p>
+          <canvas id="demo-h" aria-hidden="true"></canvas>
+        </div>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:10px"><span id="demo-read">Token 21 of 72</span>. Values are computed in your browser from a synthetic 1 kHz trace, following the target definitions in the paper. Bars show log power relative to the largest value in this trace.</p>
+  </div>
+</section>
+
+<section class="sec" id="model">
+  <div class="wrap">
+    <div class="stack-head">
+      <h2>Two stages: time within a channel, then context across channels</h2>
+      <p>Neither stage uses electrode coordinates or a fixed channel layout, so the same weights work for any implant.</p>
+    </div>
+    <div class="blk">
+      <h3>PHASE-T reads one channel across scales</h3>
+      <p>A fine-scale encoder attends locally to overlapping waveform patches. A coarse-scale encoder pools those features and attends across the whole minute. A refinement decoder adds the two back together, so every 32 ms state knows both the local waveform and the minute around it.</p>
+    </div>
+      <div class="plate arch scrollx">
+        <svg viewBox="0 64 1100 240" role="img" aria-label="PHASE-T: tokenizer, fine-scale encoder, a pooled coarse-scale encoder, upsampling with a skip connection, and a refinement decoder producing dense temporal states.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#47596d"/></marker>
+          </defs>
+          <polyline class="wire" points="14,120 22,112 28,126 36,104 42,131 50,118 58,124 64,96 70,140 78,117 86,123 94,120"/>
+          <text x="54" y="162" text-anchor="middle" class="t-s">one channel</text>
+          <path class="wire" d="M94 120H106" marker-end="url(#ah)"/>
+          <rect class="box" x="108" y="92" width="120" height="56" rx="6"/>
+          <text x="168" y="116" text-anchor="middle" class="t-b">Tokenizer</text>
+          <text x="168" y="134" text-anchor="middle" class="t-s">32 ms tokens</text>
+          <path class="wire" d="M228 120H256" marker-end="url(#ah)"/>
+          <rect class="box box--a" x="258" y="92" width="170" height="56" rx="6"/>
+          <text x="343" y="116" text-anchor="middle" class="t-b">Fine-scale encoder</text>
+          <text x="343" y="134" text-anchor="middle" class="t-s">8 blocks, local attention</text>
+          <path class="wire" d="M428 120H498" marker-end="url(#ah)"/>
+          <text x="463" y="110" text-anchor="middle" class="t-s">fine</text>
+          <rect class="box" x="500" y="98" width="84" height="44" rx="6"/>
+          <text x="542" y="125" text-anchor="middle" class="t-b">Project</text>
+          <path class="wire" d="M584 120H634" marker-end="url(#ah)"/>
+          <circle class="box" cx="650" cy="120" r="14"/>
+          <path class="wire" d="M643 120H657M650 113V127"/>
+          <path class="wire" d="M664 120H698" marker-end="url(#ah)"/>
+          <rect class="box box--a" x="700" y="92" width="176" height="56" rx="6"/>
+          <text x="788" y="116" text-anchor="middle" class="t-b">Refinement decoder</text>
+          <text x="788" y="134" text-anchor="middle" class="t-s">2 blocks</text>
+          <path class="wire" d="M876 120H902" marker-end="url(#ah)"/>
+          <g class="tok">
+            <rect x="906" y="100" width="10" height="40" rx="2"/><rect x="920" y="100" width="10" height="40" rx="2"/><rect x="934" y="100" width="10" height="40" rx="2"/><rect x="948" y="100" width="10" height="40" rx="2"/><rect x="962" y="100" width="10" height="40" rx="2"/><rect x="976" y="100" width="10" height="40" rx="2"/><rect x="990" y="100" width="10" height="40" rx="2"/><rect x="1004" y="100" width="10" height="40" rx="2"/><rect x="1018" y="100" width="10" height="40" rx="2"/><rect x="1032" y="100" width="10" height="40" rx="2"/><rect x="1046" y="100" width="10" height="40" rx="2"/><rect x="1060" y="100" width="10" height="40" rx="2"/>
+          </g>
+          <text x="988" y="162" text-anchor="middle" class="t-s">dense states, one per 32 ms</text>
+          <text x="988" y="84" text-anchor="middle" class="t-b">Z</text>
+
+          <path class="wire" d="M343 148V234" marker-end="url(#ah)"/>
+          <rect class="box" x="298" y="236" width="90" height="44" rx="6"/>
+          <text x="343" y="263" text-anchor="middle" class="t-b">Pool</text>
+          <path class="wire" d="M388 258H408" marker-end="url(#ah)"/>
+          <rect class="box box--g" x="410" y="230" width="180" height="56" rx="6"/>
+          <text x="500" y="254" text-anchor="middle" class="t-b">Coarse-scale encoder</text>
+          <text x="500" y="272" text-anchor="middle" class="t-s">10 blocks, global attention</text>
+          <path class="wire" d="M590 258H600" marker-end="url(#ah)"/>
+          <rect class="box" x="602" y="236" width="96" height="44" rx="6"/>
+          <text x="650" y="263" text-anchor="middle" class="t-b">Upsample</text>
+          <path class="wire" d="M650 236V136" marker-end="url(#ah)"/>
+          <text x="662" y="192" class="t-s">coarse, the whole minute</text>
+
+          <path class="flow" d="M94 120H106M228 120H256M428 120H498M584 120H634M664 120H698M876 120H902"/>
+          <path class="flow flow--amber" d="M343 148V234M388 258H408M590 258H600M650 236V136"/>
+        </svg>
+      </div>
+
+    <div class="blk">
+      <h3>Pretraining pairs two objectives on the same states</h3>
+      <p>A student encoder sees the signal with 55% of positions masked and predicts what an unmasked teacher copy of itself produces there. A second head predicts the physiological targets measured from the signal.</p>
+    </div>
+      <div class="plate arch scrollx">
+        <svg viewBox="0 24 1100 290" role="img" aria-label="Pretraining: an EMA teacher encodes the unmasked signal; the student encodes the masked signal; a latent predictor matches the teacher at masked positions and a physiological decoder predicts targets measured from the signal.">
+          <polyline class="wire" points="14,70 22,62 28,76 36,54 42,81 50,68 58,74 64,46 70,90 78,67 86,73 94,70 102,66 110,70"/>
+          <text x="62" y="112" text-anchor="middle" class="t-s">unmasked signal</text>
+          <path class="wire" d="M110 70H128" marker-end="url(#ah)"/>
+          <rect class="box box--g" x="130" y="42" width="170" height="56" rx="6"/>
+          <text x="215" y="66" text-anchor="middle" class="t-b">Teacher encoder</text>
+          <text x="215" y="84" text-anchor="middle" class="t-s">moving average of student</text>
+          <path class="wire" d="M300 70H336" marker-end="url(#ah)"/>
+          <g fill="#e09a00">
+            <rect x="340" y="50" width="10" height="40" rx="2"/><rect x="354" y="50" width="10" height="40" rx="2"/><rect x="368" y="50" width="10" height="40" rx="2"/><rect x="382" y="50" width="10" height="40" rx="2"/><rect x="396" y="50" width="10" height="40" rx="2"/><rect x="410" y="50" width="10" height="40" rx="2"/><rect x="424" y="50" width="10" height="40" rx="2"/><rect x="438" y="50" width="10" height="40" rx="2"/><rect x="452" y="50" width="10" height="40" rx="2"/><rect x="466" y="50" width="10" height="40" rx="2"/>
+          </g>
+          <path class="wire" d="M476 70H845V90" marker-end="url(#ah)" stroke-dasharray="5 4"/>
+          <text x="660" y="60" text-anchor="middle" class="t-s">targets, no gradient</text>
+
+          <polyline class="wire" points="14,230 22,222 28,236 36,214"/>
+          <rect x="38" y="208" width="26" height="44" rx="3" fill="#e2e9f0" stroke="#74859a" stroke-dasharray="3 3"/>
+          <polyline class="wire" points="66,234 72,226 78,232"/>
+          <rect x="80" y="208" width="18" height="44" rx="3" fill="#e2e9f0" stroke="#74859a" stroke-dasharray="3 3"/>
+          <polyline class="wire" points="100,228 106,234 110,230"/>
+          <text x="62" y="274" text-anchor="middle" class="t-s">masked signal</text>
+          <path class="wire" d="M110 230H128" marker-end="url(#ah)"/>
+          <rect class="box box--a" x="130" y="202" width="170" height="56" rx="6"/>
+          <text x="215" y="226" text-anchor="middle" class="t-b">Student encoder</text>
+          <text x="215" y="244" text-anchor="middle" class="t-s">PHASE-T</text>
+          <path class="wire" d="M215 202V102" marker-end="url(#ah)" stroke-dasharray="5 4"/>
+          <text x="224" y="156" class="t-s">weights copied slowly</text>
+          <path class="wire" d="M300 230H336" marker-end="url(#ah)"/>
+          <g>
+            <rect class="tok" x="340" y="210" width="10" height="40" rx="2"/><rect class="tok" x="354" y="210" width="10" height="40" rx="2"/><rect class="tok--m" x="368" y="210" width="10" height="40" rx="2"/><rect class="tok--m" x="382" y="210" width="10" height="40" rx="2"/><rect class="tok--m" x="396" y="210" width="10" height="40" rx="2"/><rect class="tok" x="410" y="210" width="10" height="40" rx="2"/><rect class="tok" x="424" y="210" width="10" height="40" rx="2"/><rect class="tok--m" x="438" y="210" width="10" height="40" rx="2"/><rect class="tok--m" x="452" y="210" width="10" height="40" rx="2"/><rect class="tok" x="466" y="210" width="10" height="40" rx="2"/>
+          </g>
+          <path class="wire" d="M480 230H510V172H538" marker-end="url(#ah)"/>
+          <path class="wire" d="M510 230V270H538" marker-end="url(#ah)"/>
+          <rect class="box" x="540" y="150" width="150" height="44" rx="6"/>
+          <text x="615" y="177" text-anchor="middle" class="t-b">Latent predictor</text>
+          <rect class="box" x="540" y="248" width="190" height="44" rx="6"/>
+          <text x="635" y="275" text-anchor="middle" class="t-b">Physiological decoder</text>
+          <path class="wire" d="M690 172H730V120H758" marker-end="url(#ah)"/>
+          <rect class="box box--g" x="760" y="92" width="170" height="56" rx="6"/>
+          <text x="845" y="116" text-anchor="middle" class="t-b">Latent loss</text>
+          <text x="845" y="134" text-anchor="middle" class="t-s">at masked positions</text>
+          <path class="wire" d="M730 270H768" marker-end="url(#ah)"/>
+          <rect class="box box--a" x="770" y="242" width="160" height="56" rx="6"/>
+          <text x="850" y="266" text-anchor="middle" class="t-b">Physiological loss</text>
+          <text x="850" y="284" text-anchor="middle" class="t-s">84 targets per token</text>
+          <rect class="box" x="962" y="190" width="130" height="108" rx="6"/>
+          <text x="1027" y="214" text-anchor="middle" class="t-b">Measured targets</text>
+          <text x="1027" y="236" text-anchor="middle" class="t-s">wavelet power</text>
+          <text x="1027" y="254" text-anchor="middle" class="t-s">amplitude</text>
+          <text x="1027" y="272" text-anchor="middle" class="t-s">high-frequency power</text>
+          <path class="wire" d="M962 270H934" marker-end="url(#ah)"/>
+          <path class="flow" d="M300 230H336M480 230H510V172H538M510 230V270H538M730 270H768"/>
+          <path class="flow flow--amber" d="M300 70H336"/>
+        </svg>
+      </div>
+
+    <div class="blk">
+      <h3>PHASE-ST places each channel among its neighbors</h3>
+      <p>With PHASE-T frozen, a small spatial module attends across all channels recorded at the same moment and adds a correction to each channel’s features. It is also trained to predict how pairs of channels relate: phase locking, envelope correlation, broadband correlation and which one leads.</p>
+    </div>
+      <div class="plate arch scrollx">
+        <svg viewBox="0 40 1100 208" role="img" aria-label="PHASE-ST: synchronized channels pass through frozen PHASE-T, then a spatial module applies attention across channels at each time step and adds a residual update.">
+          <polyline class="wire" points="14,60 24,52 32,66 42,48 52,70 62,58 72,64 82,50 92,68 104,60"/>
+          <polyline class="wire" points="14,100 24,106 32,92 42,110 52,96 62,104 72,90 82,108 92,98 104,100"/>
+          <polyline class="wire" points="14,140 24,130 32,146 42,134 52,150 62,138 72,144 82,128 92,148 104,140"/>
+          <polyline class="wire" points="14,180 24,186 32,174 42,190 52,176 62,184 72,170 82,188 92,178 104,180"/>
+          <text x="14" y="218" class="t-s">channels recorded together</text>
+          <path class="wire" d="M108 120H128" marker-end="url(#ah)"/>
+          <rect class="box box--f" x="130" y="88" width="150" height="64" rx="6"/>
+          <text x="205" y="116" text-anchor="middle" class="t-b">Frozen PHASE-T</text>
+          <text x="205" y="134" text-anchor="middle" class="t-s">each channel alone</text>
+          <path class="wire" d="M280 120H304" marker-end="url(#ah)"/>
+          <g id="gridX" class="tok"></g>
+          <rect x="376" y="82" width="18" height="72" rx="3" fill="none" stroke="#10243a" stroke-width="1.6"/>
+          <text x="386" y="72" text-anchor="middle" class="t-b">X</text>
+          <text x="386" y="176" text-anchor="middle" class="t-s">channels × time</text>
+          <path class="wire" d="M466 120H508" marker-end="url(#ah)"/>
+          <rect class="box box--a" x="510" y="80" width="226" height="80" rx="6"/>
+          <text x="623" y="108" text-anchor="middle" class="t-b">Spatial module</text>
+          <text x="623" y="127" text-anchor="middle" class="t-s">4 blocks of attention across</text>
+          <text x="623" y="144" text-anchor="middle" class="t-s">channels, at each time step</text>
+          <path class="wire" d="M736 120H770" marker-end="url(#ah)"/>
+          <text x="752" y="110" text-anchor="middle" class="t-s">Δ</text>
+          <circle class="box" cx="786" cy="120" r="14"/>
+          <path class="wire" d="M779 120H793M786 113V127"/>
+          <path class="wire" d="M486 120V214H786V136" marker-end="url(#ah)"/>
+          <text x="636" y="232" text-anchor="middle" class="t-s">skip connection</text>
+          <path class="wire" d="M800 120H836" marker-end="url(#ah)"/>
+          <g id="gridH" class="tok"></g>
+          <text x="916" y="72" text-anchor="middle" class="t-b">H = X + Δ</text>
+          <text x="916" y="176" text-anchor="middle" class="t-s">each channel, in context</text>
+          <path class="flow" d="M280 120H304M466 120H508M736 120H770M800 120H836"/>
+        </svg>
+      </div>
+
+      <div class="spec">
+        <div><b class="num">106.7M</b><span>parameters in the PHASE-T encoder</span></div>
+        <div><b class="num">1,875</b><span>tokens for a 60-second input</span></div>
+        <div><b class="num">3.0M</b><span>trainable parameters in the spatial module</span></div>
+        <div><b class="num">Any</b><span>number of channels, in any order</span></div>
+      </div>
+  </div>
+</section>
+
+<section class="sec" id="results">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>One encoder, five clinical tasks, from brief events to surgical outcome</h2>
+      <p>All results use the official <a href="../omni-ieeg/">Omni-iEEG</a> splits and metrics.</p>
+    </div>
+    <div class="sec__body">
+      <div class="plate">
+        <div class="chart-head">
+          <h4>Omni-iEEG test set</h4>
+          <div class="seg" id="strips-seg" role="group" aria-label="Highlight">
+            <button data-key="all" aria-pressed="true">All models</button>
+            <button data-key="fm" aria-pressed="false">Frozen encoders</button>
+            <button data-key="spec" aria-pressed="false">Against task-specific</button>
+          </div>
+        </div>
+        <div class="strips" id="strips"></div>
+        <div class="axisrow"><span></span><div><span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div></div>
+        <div class="legend">
+          <span><i style="background:var(--teal)"></i>PHASE-T, fine-tuned</span>
+          <span><i style="background:#fff;border:2.5px solid var(--teal)"></i>PHASE-T, frozen</span>
+          <span><i style="background:#fff;border:1.5px solid var(--ink-3)"></i>BrainBERT, BaRISTA, MVPFormer (frozen)</span>
+          <span><i style="background:var(--amber);border-radius:2px;transform:rotate(45deg) scale(.8)"></i>Best task-specific model</span>
+        </div>
+      </div>
+      <p class="small muted">Tap or hover a mark for the model and score. Labels show fine-tuned PHASE-T.</p>
+      <ul>
+        <li><strong>Frozen, with a linear probe,</strong> PHASE-T beats the three other foundation models on every score, by 10.4% on average and by 31% on 12-region localization.</li>
+        <li><strong>Frozen, it also beats the task-specific models</strong> on HFO classification, sleep–awake classification, 5-lobe localization and pathological channel identification. It trails them on ictal period, 12-region localization and surgical outcome.</li>
+        <li><strong>Fine-tuned, it leads on all seven scores,</strong> including an outcome AUC of 0.771 against 0.744 for PyHFO-Omni, a model built on expert HFO annotations.</li>
+      </ul>
+
+      <h3>The physiological targets are what make the difference</h3>
+      <p>Each variant changes one thing and is pretrained and probed the same way. Removing the physiological targets drops HFO F1 from 0.81 to 0.63 and sleep F1 from 0.74 to 0.54. Replacing them with waveform reconstruction does not recover the loss. The targets on their own, with no encoder, do far worse than the model that learned from them.</p>
+      <div class="plate scrollx">
+        <table class="tbl tbl--tight" data-bars data-min="0" data-max="1">
+          <thead><tr><th class="l">Frozen variant</th><th>HFO</th><th>Ictal</th><th>Sleep</th><th>Lobe-5</th><th>Region-12</th><th>Channel</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td class="l"><strong>Full PHASE-T</strong></td><td class="barcell best">0.8138</td><td class="barcell best">0.8958</td><td class="barcell best">0.7413</td><td class="barcell best">0.4822</td><td class="barcell best">0.3398</td><td class="barcell best">0.8394</td><td class="barcell best">0.6369</td></tr>
+            <tr><td class="l">No physiological targets</td><td class="barcell">0.6276</td><td class="barcell">0.8597</td><td class="barcell">0.5398</td><td class="barcell">0.3271</td><td class="barcell">0.1996</td><td class="barcell">0.7570</td><td class="barcell">0.6285</td></tr>
+            <tr><td class="l">Waveform reconstruction instead</td><td class="barcell">0.6298</td><td class="barcell">0.8532</td><td class="barcell">0.6405</td><td class="barcell">0.3126</td><td class="barcell">0.1954</td><td class="barcell">0.7745</td><td class="barcell">0.6156</td></tr>
+            <tr><td class="l">No fine-scale skip connection</td><td class="barcell">0.7093</td><td class="barcell">0.7684</td><td class="barcell">0.5904</td><td class="barcell">0.3640</td><td class="barcell">0.2371</td><td class="barcell">0.7415</td><td class="barcell">0.6354</td></tr>
+            <tr class="grp"><td class="l">Targets alone, no encoder</td><td class="barcell">0.6223</td><td class="barcell">0.8112</td><td class="barcell">0.3089</td><td class="barcell">0.2431</td><td class="barcell">0.1425</td><td class="barcell">0.7293</td><td class="barcell">0.5962</td></tr>
+          </tbody>
+          <caption>Linear probes on frozen features. HFO to Region-12 are macro-F1; Channel and Outcome are ROC-AUC.</caption>
+        </table>
+      </div>
+
+      <h3>It carries over to hospitals it has never seen</h3>
+      <div class="plate">
+        <div class="chart-head">
+          <h4>Held-out institutions</h4>
+          <div class="seg" id="tr-seg" role="group" aria-label="Institution">
+            <button data-key="tohoku" aria-pressed="true">Tohoku</button>
+            <button data-key="ncnp" aria-pressed="false">NCNP</button>
+            <button data-key="mayo" aria-pressed="false">MAYO</button>
+            <button data-key="fnusa" aria-pressed="false">FNUSA</button>
+          </div>
+        </div>
+        <div class="bars" id="tr-bars"></div>
+      </div>
+      <p class="small muted" id="tr-note"></p>
+      <p>At Tohoku and NCNP, a probe fitted only on Omni-iEEG is applied unchanged, and it identifies pathological channels better than supervised models trained on the same data. At MAYO and FNUSA, fine-tuning on four local participants reaches F1 of 0.73 and 0.67, against 0.40 and 0.51 for the best published results.</p>
+
+      <h3>PHASE-ST decodes sound from the auditory montage</h3>
+      <div class="plate scrollx">
+        <table class="tbl" data-bars data-min="0.6" data-max="1">
+          <thead><tr><th class="l">Model</th><th>Sentence onset</th><th>Speech</th><th>Volume</th><th>Pitch</th></tr></thead>
+          <tbody>
+            <tr><td class="l"><strong>PHASE-ST, fine-tuned</strong></td><td class="barcell">0.9245</td><td class="barcell">0.9786</td><td class="barcell best">0.9515</td><td class="barcell best">0.8886</td></tr>
+            <tr><td class="l"><strong>PHASE-ST, frozen</strong></td><td class="barcell">0.9176</td><td class="barcell">0.9703</td><td class="barcell">0.9450</td><td class="barcell">0.8822</td></tr>
+            <tr class="grp"><td class="l">NeuroCLUS</td><td class="barcell best">0.96</td><td class="barcell best">0.99</td><td class="barcell">0.92</td><td class="barcell">0.83</td></tr>
+            <tr><td class="l">MVPFormer</td><td class="barcell">0.87</td><td class="barcell">0.90</td><td class="barcell">0.88</td><td class="barcell">0.83</td></tr>
+            <tr><td class="l">BaRISTA</td><td class="barcell">0.91</td><td class="barcell">0.92</td><td class="barcell">0.85</td><td class="barcell">0.73</td></tr>
+            <tr><td class="l">PopT + BrainBERT</td><td class="barcell">0.90</td><td class="barcell">0.93</td><td class="barcell">0.87</td><td class="barcell">0.74</td></tr>
+          </tbody>
+          <caption>BrainTreebank, mean test ROC-AUC over seven participants. Other models’ values are as published. Bars start at 0.6.</caption>
+        </table>
+      </div>
+      <p>Even frozen, PHASE-ST decodes volume and pitch better than published models. NeuroCLUS remains ahead on sentence onset and speech detection.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="learned">
+  <div class="wrap">
+    <div class="stack-head">
+      <h2>What the embeddings hold without being taught</h2>
+      <p>Pretraining used no seizure recordings, no electrode positions and no anatomical labels. These analyses read the frozen embeddings directly, with no probe.</p>
+    </div>
+    <figure>
+      <div class="plate"><img src="../assets/v2/img/phase-seizure-anatomy.webp" width="2200" height="780" alt="Left: embedding distance from the pre-ictal baseline for channels on one electrode shaft during a seizure, and the average over 53 participants and 200 seizures, with seizure onset zone channels rising earlier and higher. Right: a matrix showing channels at one institution voted into the correct brain region at another." loading="lazy"></div>
+      <figcaption>Left: distance of each channel’s embedding from its own pre-seizure baseline. Right: channels at UCLA and Detroit matched to brain regions at the other institution, relative to chance.</figcaption>
+    </figure>
+    <div class="cols2">
+      <div>
+        <h3>How a seizure unfolds</h3>
+        <ul>
+          <li>Across 200 seizures in 53 participants, channels in the clinically marked seizure onset zone move farther from baseline and peak earlier than other channels.</li>
+          <li>Channels farther along an electrode from the first one to change, change later. The median rank correlation between distance and departure time is 0.60 over 706 depth-electrode shafts, against 0.34 when times are shuffled.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>A map of the cortex that holds across hospitals</h3>
+        <ul>
+          <li>Averaged by region, embeddings of 16,444 channels line up between UCLA and Detroit: 14 of 16 regions are most similar to their own counterpart at the other institution, where 2 would be expected by chance.</li>
+          <li>When regions are confused, they are confused with their anatomical neighbors, such as motor with somatosensory cortex.</li>
+        </ul>
+      </div>
+    </div>
+    <figure style="margin-top:48px">
+      <div class="plate"><img src="../assets/v2/img/phase-context.webp" width="2200" height="789" alt="Three panels: seizure onset zone AUC rises by 0.048 when PHASE-ST sees the participant's own channels from the same minute; the gain grows with the number of co-recorded channels and is mostly due to relation targets; cross-channel attention improves auditory decoding." loading="lazy"></div>
+      <figcaption>Change in seizure onset zone ROC-AUC when PHASE-ST is given companion channels, and where that gain comes from.</figcaption>
+    </figure>
+    <div class="cols2">
+      <div>
+        <h3>Context only helps when it is the right context</h3>
+        <ul>
+          <li>Given up to 64 of the participant’s own channels from the same minute, seizure onset zone AUC rises from 0.843 to 0.862, a mean gain of 0.048 per participant.</li>
+          <li>The same channels taken from a different minute give 0.015. Another participant’s channels do not help.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Most of the gain comes from relation targets</h3>
+        <ul>
+          <li>Without the relation targets the gain is 0.014, so learning how pairs of channels relate accounts for 0.034 of the 0.048.</li>
+          <li>On auditory decoding, cross-channel attention adds a mean 0.054 ROC-AUC across all seven participants.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="data">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>Pretraining data and cost</h2>
+    </div>
+    <div class="sec__body">
+      <div class="plate scrollx">
+        <table class="tbl tbl--tight">
+          <thead><tr><th class="l">Source</th><th>Participants</th><th>Recordings</th><th>Channel-hours</th><th>Sampling share</th><th class="l">Context</th></tr></thead>
+          <tbody>
+            <tr><td class="l">Omni-iEEG</td><td>151</td><td>399</td><td>5,235</td><td>50.67%</td><td class="l">Clinical monitoring</td></tr>
+            <tr><td class="l">Hatano, Detroit</td><td>129</td><td>144</td><td>10,315</td><td>43.29%</td><td class="l">Clinical monitoring, non-REM sleep</td></tr>
+            <tr><td class="l">NYU Podcast ECoG</td><td>8</td><td>8</td><td>632</td><td>2.68%</td><td class="l">Naturalistic listening</td></tr>
+            <tr><td class="l">BrainTreebank</td><td>10</td><td>17</td><td>5,434</td><td>3.36%</td><td class="l">Naturalistic listening</td></tr>
+          </tbody>
+          <tfoot><tr><td>Total</td><td>222</td><td>568</td><td>21,616</td><td></td><td class="l"></td></tr></tfoot>
+          <caption>Omni-iEEG and Hatano share 76 participants, so the corpus has 222 distinct participants. Only the official Omni-iEEG training partition is used; no evaluation data enters pretraining.</caption>
+        </table>
+      </div>
+      <ul>
+        <li>PHASE-T: 60,000 updates on 60-second, 1 kHz inputs, 2.8 GPU-days on four GPUs.</li>
+        <li>PHASE-ST: 5,000 updates on sets of 64 synchronized channels, about 1.9 GPU-days on two GPUs.</li>
+      </ul>
+      <h3>Limits</h3>
+      <ul>
+        <li>The two stages are pretrained one after the other, with the temporal model frozen during the second.</li>
+        <li>Context is one minute. Longer recordings are processed window by window, and dependencies between windows are not modeled.</li>
+        <li>Evaluation covers clinical prediction, transfer across institutions and auditory decoding. Other recording contexts are untested.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="cite">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>Cite</h2>
+      <p>Corresponding author: <a href="mailto:vwani@ucla.edu">vwani@ucla.edu</a></p>
+    </div>
+    <div class="sec__body">
+      <div class="code"><pre>@article{zhang2026phase,
+  title   = {PHASE: A Physiology-Guided Hierarchical Foundation Model for Intracranial EEG},
+  author  = {Zhang, Yipeng and Duan, Chenda and Ding, Yuanyi and Wang, Tianyi and
+             Daida, Atsuro and Izumi, Masaki and Tanoue, Yuta and Kuroda, Naoto and
+             Hussain, Shaun A. and Sinha, Nishant and Asano, Eishi and Nariai, Hiroki and
+             Roychowdhury, Vwani},
+  journal = {arXiv preprint arXiv:2609.36087},
+  year    = {2026}
+}</pre></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="next">
+  <div class="wrap">
+    <a href="../omni-ieeg/">
+      <small>The benchmark behind these results</small>
+      <b>Omni-iEEG, 302 patients and 36,177 expert-labeled events for epilepsy research</b>
+    </a>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span>iEEG research at the UCLA Roychowdhury Lab</span>
+    <span><a href="../">Lab projects</a> &nbsp; <a href="../omni-ieeg/">Omni-iEEG</a> &nbsp; <a href="../leaderboard/">Leaderboard</a></span>
+  </div>
+</footer>
+
+<script src="../assets/v2/js/montage.js"></script>
+<script src="../assets/v2/js/site.js"></script>
+<script src="../assets/v2/js/phase.js"></script>
+<script>
+(function () {
+  // token grids in the PHASE-ST diagram: 4 channels by 9 time steps
+  var NS = 'http://www.w3.org/2000/svg';
+  function grid(id, x0, masked) {
+    var g = document.getElementById(id);
+    if (!g) return;
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 9; c++) {
+      var q = document.createElementNS(NS, 'rect');
+      q.setAttribute('x', x0 + c * 17); q.setAttribute('y', 86 + r * 17);
+      q.setAttribute('width', 14); q.setAttribute('height', 14); q.setAttribute('rx', 2);
+      if (masked && ((r * 5 + c * 3) % 7 < 3)) q.setAttribute('class', 'tok--m');
+      g.appendChild(q);
+    }
+  }
+  grid('gridX', 310, true);
+  grid('gridH', 840, false);
+})();
+</script>
+</body>
+</html>
