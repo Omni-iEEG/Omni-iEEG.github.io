@@ -239,7 +239,26 @@
           <div>
             <h4>Pathological brain region identification</h4>
             <p>Score every channel as pathological or normal from interictal recordings. A model is judged on two things at once.</p>
-            <p><strong>Channel level.</strong> Separate seizure onset zone channels from channels that were left in place in patients who became seizure-free. 252 patients and 21,250 channels: 2,162 pathological, 19,088 normal.</p>
+            <p><strong>Channel level.</strong> Classify each channel as pathological or normal. The true extent of pathological tissue cannot be known before surgery, so the labels come from what was learned afterwards, and only channels with a high-confidence label are scored.</p>
+            <dl class="labels">
+              <div class="labels__row">
+                <dt><i style="background:var(--red)"></i>Positive: pathological</dt>
+                <dd>Channels the clinical team marked as seizure onset zone during monitoring. <span class="num">2,162</span> channels.</dd>
+              </div>
+              <div class="labels__row">
+                <dt><i style="background:var(--ink)"></i>Negative: normal</dt>
+                <dd>Channels that were left in place, not resected, in patients who became seizure-free after surgery. If the seizures stopped, the tissue that remained is presumed normal. <span class="num">19,088</span> channels.</dd>
+              </div>
+              <div class="labels__row is-off">
+                <dt><i style="background:var(--amber)"></i>Not labeled</dt>
+                <dd>Channels that were resected but lie outside the seizure onset zone. Resection margins depend on anatomy and surgical access, so these are ambiguous.</dd>
+              </div>
+              <div class="labels__row is-off">
+                <dt><i style="background:var(--rule)"></i>Not labeled</dt>
+                <dd>Channels outside the seizure onset zone in patients who were not seizure-free. Some pathological tissue remains, but its location is unknown.</dd>
+              </div>
+            </dl>
+            <p class="muted">Scored with precision, recall, specificity, F1 and ROC-AUC over 252 patients and 21,250 labeled channels. Recall and specificity both matter: a missed channel leaves pathological tissue behind, and a false alarm risks removing healthy tissue.</p>
             <p><strong>Patient level.</strong> The resection ratio is the share of a model’s total pathology score that fell inside the tissue the surgeon removed. If the model is right, a higher ratio should go with seizure freedom after surgery (Engel class I).</p>
             <div class="rr">
               <svg id="rr-svg" viewBox="0 0 300 190" role="img" aria-label="Electrode grid with model scores and a movable resection outline"></svg>

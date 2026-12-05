@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PHASE: a physiology-guided hierarchical foundation model for intracranial EEG</title>
-<meta name="description" content="PHASE learns intracranial EEG representations by predicting measurable physiology alongside masked latent prediction. Pretrained on 222 participants from nine clinical sites; state of the art on all five Omni-iEEG clinical tasks after fine-tuning.">
+<title>PHASE (Omni-iEEG-FM): a physiology-guided hierarchical foundation model for intracranial EEG</title>
+<meta name="description" content="PHASE, also known as Omni-iEEG-FM, learns intracranial EEG representations by predicting measurable physiology alongside masked latent prediction. Pretrained on 222 participants from nine clinical sites; state of the art on all five Omni-iEEG clinical tasks after fine-tuning.">
 <link rel="canonical" href="https://omni-ieeg.github.io/phase/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PHASE: a physiology-guided hierarchical foundation model for intracranial EEG">
-<meta property="og:description" content="A foundation model for iEEG that makes measurable physiology an explicit learning target, within each channel and across channels.">
+<meta property="og:description" content="Also known as Omni-iEEG-FM. A foundation model for iEEG that makes measurable physiology an explicit learning target, within each channel and across channels.">
 <meta property="og:url" content="https://omni-ieeg.github.io/phase/">
 <meta property="og:image" content="https://omni-ieeg.github.io/assets/teaser/phase.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f8b8d'/%3E%3Cpath d='M3 18h7l3-10 4 17 3-10h3c2 0 2 3 4 3h2' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -47,13 +47,14 @@
 <section class="hero">
   <div class="wrap">
     <span class="hero__venue">arXiv preprint, 2026</span>
-    <h1 class="hero__title">PHASE</h1>
+    <h1 class="hero__title">PHASE <span class="hero__alt">(also known as <b>Omni-iEEG-FM</b>)</span></h1>
     <p class="hero__sub">A physiology-guided hierarchical foundation model for intracranial EEG</p>
     <div class="actions">
       <a class="btn btn--solid" href="https://arxiv.org/abs/2609.36087">Read the paper</a>
       <a class="btn" aria-disabled="true" tabindex="-1">Code <small>coming soon</small></a>
       <a class="btn" aria-disabled="true" tabindex="-1">Model weights <small>coming soon</small></a>
-      <a class="btn" href="../leaderboard/">Omni-iEEG leaderboard</a>
+      <a class="btn" href="../omni-ieeg/">Omni-iEEG benchmark</a>
+      <a class="btn" href="../leaderboard/">Leaderboard</a>
     </div>
   </div>
 
@@ -101,7 +102,7 @@
     </div>
     <div class="sec__body">
       <p class="lead">Waveform shape, band power, amplitude and high-frequency activity carry much of what iEEG tasks depend on. Clinicians and neuroscientists have long read these properties directly from the trace.</p>
-      <p>Earlier iEEG foundation models learn by reconstructing or predicting their own input. Whether the representation keeps these physiological properties is left to chance. On a broad clinical benchmark, those models stay below task-specific models when used frozen.</p>
+      <p>Earlier iEEG foundation models learn by reconstructing or predicting their own input. Whether the representation keeps these physiological properties is left to chance. On <a href="../omni-ieeg/">Omni-iEEG</a>, a broad clinical benchmark, those models stay below task-specific models when used frozen.</p>
       <p>PHASE keeps masked latent prediction and adds a second objective: at every 32 ms token, predict a compact set of quantities measured from the signal itself. The targets need no expert labels.</p>
 
     </div>
@@ -308,7 +309,7 @@
   <div class="wrap sec__grid">
     <div class="sec__head">
       <h2>One encoder, five clinical tasks, from brief events to surgical outcome</h2>
-      <p>All results use the official <a href="../omni-ieeg/">Omni-iEEG</a> splits and metrics.</p>
+      <p>All results use the official <a href="../omni-ieeg/">Omni-iEEG</a> splits and metrics. See every model on the <a href="../leaderboard/">leaderboard</a>.</p>
     </div>
     <div class="sec__body">
       <div class="plate">
@@ -447,7 +448,7 @@
         <table class="tbl tbl--tight">
           <thead><tr><th class="l">Source</th><th>Participants</th><th>Recordings</th><th>Channel-hours</th><th>Sampling share</th><th class="l">Context</th></tr></thead>
           <tbody>
-            <tr><td class="l">Omni-iEEG</td><td>151</td><td>399</td><td>5,235</td><td>50.67%</td><td class="l">Clinical monitoring</td></tr>
+            <tr><td class="l"><a href="../omni-ieeg/">Omni-iEEG</a></td><td>151</td><td>399</td><td>5,235</td><td>50.67%</td><td class="l">Clinical monitoring</td></tr>
             <tr><td class="l">Hatano, Detroit</td><td>129</td><td>144</td><td>10,315</td><td>43.29%</td><td class="l">Clinical monitoring, non-REM sleep</td></tr>
             <tr><td class="l">NYU Podcast ECoG</td><td>8</td><td>8</td><td>632</td><td>2.68%</td><td class="l">Naturalistic listening</td></tr>
             <tr><td class="l">BrainTreebank</td><td>10</td><td>17</td><td>5,434</td><td>3.36%</td><td class="l">Naturalistic listening</td></tr>
