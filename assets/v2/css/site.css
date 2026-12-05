@@ -152,6 +152,14 @@ button { font: inherit; color: inherit; }
   font-size: clamp(21px, 2.6vw, 31px); font-weight: 500; font-stretch: 88%;
   line-height: 1.22; max-width: 30em; margin: 16px 0 0; color: var(--ink);
 }
+.hero__alt {
+  display: block; white-space: nowrap;
+  font-size: clamp(19px, 2.5vw, 32px); font-weight: 500; font-stretch: 100%;
+  letter-spacing: -0.01em; line-height: 1.25; margin: 12px 0 0 0.18em; color: var(--ink);
+}
+.hero__alt b { font-weight: 800; font-stretch: 112%; }
+@media (max-width: 700px) { .hero__alt { margin: 8px 0 0 0.12em; } }
+.nb { white-space: nowrap; }
 .hero__lede { max-width: 40em; margin: 18px 0 0; color: var(--ink-2); font-size: 18px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
 .btn {
@@ -370,6 +378,14 @@ figcaption { font-size: 14.5px; color: var(--ink-2); max-width: 72ch; line-heigh
 .task p:last-child { margin-bottom: 0; }
 @media (max-width: 640px) { .task { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 .formula { font-family: var(--mono); font-size: 14px; white-space: nowrap; max-width: 100%; overflow-x: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 14px; display: inline-block; margin: 6px 0 10px; }
+
+.labels { margin: 6px 0 16px; border-top: 1px solid var(--rule); }
+.labels__row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 6px 18px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.labels dt { font-weight: 650; font-size: 15.5px; display: flex; align-items: baseline; gap: 9px; }
+.labels dt i { flex: none; width: 11px; height: 11px; border-radius: 50%; display: inline-block; transform: translateY(1px); }
+.labels dd { margin: 0; font-size: 15.5px; line-height: 1.5; }
+.labels .is-off dt, .labels .is-off dd { color: var(--ink-2); }
+@media (max-width: 640px) { .labels__row { grid-template-columns: minmax(0, 1fr); } }
 
 /* resection-ratio demo */
 .rr { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; align-items: center; margin-top: 14px; }
