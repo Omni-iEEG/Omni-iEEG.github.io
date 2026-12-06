@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrainLens: review EEG and SEEG with your own AI agent</title>
+<meta name="description" content="BrainLens is an evidence-grounded SEEG/iEEG/EEG neurophysiology workbench and AI analysis engine. Ask a question from the waveform reader; your agent follows it across recordings and prepares an editable case presentation.">
+<link rel="canonical" href="https://omni-ieeg.github.io/brainlens/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BrainLens: review EEG and SEEG with your own AI agent">
+<meta property="og:description" content="An evidence-grounded SEEG/iEEG/EEG neurophysiology workbench and AI analysis engine. Open source.">
+<meta property="og:url" content="https://omni-ieeg.github.io/brainlens/">
+<meta property="og:image" content="https://omni-ieeg.github.io/assets/v2/img/brainlens/workbench-overview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Cpath d='M3 18h7l3-10 4 17 3-10h3c2 0 2 3 4 3h2' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/v2/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/v2/css/site.css">
+</head>
+<body class="theme-lens" id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="BrainLens, top of page">
+      <svg viewBox="0 0 34 20" aria-hidden="true"><path d="M1 12h7l3-9 4 15 3-9h4c2 0 2 3 4 3h7" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      BrainLens
+    </a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div class="nav__menu" id="menu">
+      <ul class="nav__links">
+        <li><a href="#workbench">Workbench</a></li>
+        <li><a href="#case">A reviewed case</a></li>
+        <li><a href="#start">Quick start</a></li>
+        <li><a href="#tools">Agent tools</a></li>
+        <li><a href="#docs">Documentation</a></li>
+      </ul>
+      <div class="nav__out">
+        <a href="https://github.com/zyp5511/BrainLens">GitHub</a>
+        <a href="../">Lab projects</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <span class="hero__venue">Open source, MIT License</span>
+    <h1 class="hero__title">BrainLens</h1>
+    <p class="hero__sub">Review EEG and SEEG with your own AI agent</p>
+    <p class="hero__lede">Ask a question from the waveform reader. Your agent can follow it across recordings, bring the original tracings back to the screen, and prepare an editable case presentation.</p>
+    <div class="actions">
+      <a class="btn btn--solid" href="#demo">Watch the demo</a>
+      <a class="btn" href="#start">Quick start</a>
+      <a class="btn" href="https://github.com/zyp5511/BrainLens">Code on GitHub</a>
+      <a class="btn" href="https://github.com/roychowdhuryresearch/BrainLens-Desktop">BrainLens Desktop</a>
+    </div>
+
+    <div class="hero__demo" id="demo">
+      <p class="pull">“I’m taking this patient to epilepsy conference tomorrow. What should we put up on the screen, and what do we still need to settle?”</p>
+      <figure class="video">
+        <video controls playsinline preload="metadata" width="1600" height="900">
+          <source src="../assets/v2/media/brainlens/brainlens.mp4#t=0.1" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="../assets/v2/media/brainlens/conference.en.vtt">
+          Your browser cannot play this video. <a href="../assets/v2/media/brainlens/brainlens.mp4">Download the video</a>.
+        </video>
+        <figcaption><strong>Tomorrow’s epilepsy conference.</strong> 1 min 24 s, English audio and captions. <a href="../assets/v2/media/brainlens/brainlens.mp4" download>Download the video</a> &nbsp; <a href="https://github.com/zyp5511/BrainLens/raw/main/docs/demo/readme/conference-packet.zip">Download the case packet</a> &nbsp; <a href="#start">Try the sample recording</a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="workbench">
+  <div class="wrap">
+    <div class="stack-head">
+      <h2>Inside the Workbench</h2>
+      <p>In the five-minute HUP134 recording shown here, 1,147 of 1,150 HFO detections fell in five synchronous groups. Three local candidates remained for review. The electrode map uses template coordinates.</p>
+    </div>
+
+    <div class="blk">
+      <h3>Overview</h3>
+      <p>Shows where to start. Follow seizure annotations across 42 scalp EEG files in the CHB-MIT example, or separate local HFO candidates from detections that occurred together across electrode shafts.</p>
+    </div>
+    <div class="plate"><a href="../assets/v2/img/brainlens/workbench-overview.png"><img src="../assets/v2/img/brainlens/workbench-overview.png" width="2160" height="1350" alt="Overview grouping HUP134 detections by synchrony and comparing local candidates across recordings" loading="lazy"></a></div>
+
+    <div class="blk">
+      <h3>Waveform Reader</h3>
+      <p>Opens the selected channel and time window. Change the montage, compare a candidate with quiet activity at the same scale, or ask your agent a question with the recording and interval attached.</p>
+    </div>
+    <div class="plate"><a href="../assets/v2/img/brainlens/workbench-reader.png"><img src="../assets/v2/img/brainlens/workbench-reader.png" width="2160" height="1350" alt="Waveform Reader showing the LB shaft, a selected LB10 candidate, its band-passed trace and time-frequency view, and the physician verdict panel" loading="lazy"></a></div>
+
+    <div class="blk">
+      <h3>3D &amp; Report</h3>
+      <p>Connects each contact on the electrode map to its waveform. Carry reviewed intervals, signal quality and each reader’s judgment into the case discussion.</p>
+    </div>
+    <div class="plate"><a href="../assets/v2/img/brainlens/workbench-sheet.png"><img src="../assets/v2/img/brainlens/workbench-sheet.png" width="2160" height="1350" alt="3D &amp; Report showing the same case on a template electrode map alongside its discussion sheet" loading="lazy"></a></div>
+  </div>
+</section>
+
+<section class="sec" id="case">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>From a question to a reviewed case</h2>
+      <p>The public case is HUP134 from the HUP iEEG Epilepsy Dataset: one ictal and two interictal SEEG recordings from the same presurgical session.</p>
+    </div>
+    <div class="sec__body">
+      <p class="lead">In the demo, the physician asks for help preparing a conference. The open Reader is on LB10 between seizures. Codex picks up the question there, checks the other recordings for the same patient, and comes back with two items for the meeting.</p>
+
+      <div class="plate scrollx">
+        <table class="tbl tbl--wrap">
+          <thead><tr><th style="min-width:11em">What the team will discuss</th><th>What the agent prepares</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:normal">What changes during the seizure?</td><td>LC7 and LC8 on the same 30-second time axis. The timing analysis marks them 4.75 and 20.75 seconds after the annotated onset. The team can inspect both traces before interpreting the 16-second difference.</td></tr>
+            <tr><td style="white-space:normal">Which finding still needs a second read?</td><td>In the first interictal recording, 1,147 of 1,150 detections fall in five multi-shaft groups. The three remaining marks occur within 32.3 ms. Both local marks in the second recording are on LB10. Its saved review in the first recording stays <strong>Uncertain</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The physician chooses to open the meeting with the seizure traces and leave LB10 as a question. The agent exports an offline case sheet and 24 editable PowerPoint slides. In the final shot, a link in the case sheet reopens the original LC7 tracing at <strong>124.750 s</strong> in the recording workspace.</p>
+
+      <div class="duo">
+        <div class="plate"><a href="../assets/v2/img/brainlens/seizure-traces.png"><img src="../assets/v2/img/brainlens/seizure-traces.png" width="1600" height="900" alt="Acquired LC7 and LC8 seizure tracings displayed together from 117 to 147 seconds" loading="lazy"></a></div>
+        <div class="plate"><a href="../assets/v2/img/brainlens/conference-slide.png"><img src="../assets/v2/img/brainlens/conference-slide.png" width="1600" height="900" alt="Exported PowerPoint slide asking the team to compare LC7 and LC8 and independently review LB10" loading="lazy"></a></div>
+      </div>
+      <p class="small"><a href="https://github.com/zyp5511/BrainLens/raw/main/docs/demo/readme/conference-packet.zip">Open the conference packet</a> &nbsp; <a href="https://github.com/zyp5511/BrainLens/blob/main/docs/demo/readme/README.md">Case notes, data credits and English captions</a></p>
+
+      <h3>What happens in the demo</h3>
+      <div class="plate scrollx">
+        <table class="tbl tbl--wrap">
+          <thead><tr><th>Time</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0:00</td><td>A physician asks what to show at tomorrow’s epilepsy conference and what the team still needs to settle.</td></tr>
+            <tr><td class="num">0:07</td><td>The agent receives the Reader question on interictal contact LB10 and expands the review to one seizure and both interictal recordings from the same patient.</td></tr>
+            <tr><td class="num">0:16</td><td>The Reader shows the acquired LC7 and LC8 seizure tracings together. The dataset annotates onset at 120 s. Timing analysis marks LC7 at 124.75 s and LC8 at 140.75 s.</td></tr>
+            <tr><td class="num">0:42</td><td>In the first five-minute interictal recording, 1,147 of 1,150 detections occur in five multi-shaft groups. The second recording has two local marks, both on LB10. The first recording’s saved LB10 judgment is Uncertain.</td></tr>
+            <tr><td class="num">1:07</td><td>The physician chooses the agenda. The agent prepares the editable PowerPoint and offline evidence sheet. A link in the sheet opens LC7 at 124.75 s in the original workspace.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">The 16 s interval is the difference between two algorithm timing marks. Its clinical interpretation is the question the team takes to conference. The English dialogue is scripted and voiced with synthetic speech. The screen recordings, Reader questions and replies, MCP evidence queries, and conference export were captured from the running software. Source data: <a href="https://openneuro.org/datasets/ds004100/versions/1.1.3">OpenNeuro ds004100 v1.1.3, CC0</a>.</p>
+
+      <p>For a study across patients, save a reviewed run’s analysis settings as a group protocol and batch it across a cohort. For an independent second read, freeze an event set, collect separate ratings and inspect the cases where readers disagree. <a href="https://github.com/zyp5511/BrainLens/blob/main/docs/reader-agreement.md">Reader agreement</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="start">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>Quick start</h2>
+      <p>BrainLens runs locally with Python 3.11–3.13.</p>
+      <div class="actions" style="margin-top:20px">
+        <a class="btn btn--solid" href="https://github.com/zyp5511/BrainLens">Code on GitHub</a>
+      </div>
+    </div>
+    <div class="sec__body">
+      <p>To try the bundled synthetic SEEG recording, paste this into <strong>Claude Code, Codex, Cursor or Antigravity</strong>:</p>
+      <div class="code"><pre>Clone https://github.com/zyp5511/BrainLens and install ./workbench.
+Install the agent skill from skills/brainlens/SKILL.md and connect the
+brainlens-mcp server to ./workbench_results. Open inputs/synthetic_seeg.edf
+in the local workbench and show me the acquired waveform.</pre></div>
+
+      <h3>Install manually and connect your MCP client</h3>
+      <div class="code"><pre><span class="c"># 1) Clone &amp; install BrainLens (Python 3.11–3.13)</span>
+git clone https://github.com/zyp5511/BrainLens.git
+cd BrainLens
+pip install ./workbench
+
+<span class="c"># 2) Install the neurophysiology review skill (auto-detects Claude Code, Codex, Cursor, Antigravity)</span>
+npx skills add zyp5511/BrainLens
+
+<span class="c"># 3) Register the 7-tool MCP server in your agent</span>
+claude mcp add brainlens -- brainlens-mcp --workspace ./workbench_results   <span class="c"># Claude Code</span>
+<span class="c"># Codex loads .codex/config.toml when this checkout is trusted.</span>
+cp .mcp.json.example .mcp.json                                              <span class="c"># Antigravity / Cursor / generic MCP</span></pre></div>
+      <p>In the Reader, <strong>Ask agent</strong> queues the question with the displayed recording, channel and time window. <strong>Agent listening</strong> means a consumer is waiting for questions in this case. If a question stays queued, use <strong>Copy for agent</strong> on that question and paste the request into the connected chat. Its reply appears under the original question.</p>
+
+      <h3>Add HFO detection and classification</h3>
+      <p>To browse the sample, the base installation is enough. For automatic HFO detection or ONNX scoring, add the optional PyHFO engine. Run this once with network access:</p>
+      <div class="code"><pre>pip install "brainlens[pyhfo]" &amp;&amp; brainlens configure-engine --fetch-models</pre></div>
+      <p class="muted">Without PyHFO installed, signal inspection, full QC, Pro Waveform Viewer, Triad verification, and case sheets work immediately with <code>--no-detector</code>.</p>
+
+      <h3>Example agent requests</h3>
+      <ul>
+        <li>“Inspect <code>inputs/synthetic_seeg.edf</code>, run screening, and open the top focal candidate in the waveform reader.”</li>
+        <li>“Screen <code>inputs/HUP134</code>, separate focal HFOs from widespread multi-shaft bursts, and check whether the leading contact is consistent across <code>run-01</code> and <code>run-02</code>.”</li>
+        <li>“Create a sensitivity branch excluding <code>0–60 s</code>, compare rank shifts against <code>baseline</code>, and export an MDT Case Discussion Sheet.”</li>
+      </ul>
+
+      <h3>BrainLens or BrainLens Desktop</h3>
+      <div class="plate scrollx">
+        <table class="tbl tbl--wrap">
+          <thead><tr><th></th><th>BrainLens (this repository)</th><th>BrainLens Desktop</th></tr></thead>
+          <tbody>
+            <tr><td>Agent</td><td data-l="BrainLens">Your own agent over MCP: Claude Code, Codex, Cursor or Antigravity</td><td data-l="Desktop">Built into the app; add a model API key in its settings</td></tr>
+            <tr><td>Runs as</td><td data-l="BrainLens">Python package with a local browser workbench and the <code>brainlens-mcp</code> server</td><td data-l="Desktop">Electron desktop app</td></tr>
+            <tr><td>Best for</td><td data-l="BrainLens">Co-reviewing a case with the agent you already use, through to MDT case sheets and slides</td><td data-l="Desktop">A standalone review app with the agent inside</td></tr>
+            <tr><td>Engine</td><td data-l="BrainLens">PyHFO 4 (optional <code>brainlens[pyhfo]</code> extra)</td><td data-l="Desktop">PyHFO 4, bundled</td></tr>
+            <tr><td>Get it</td><td data-l="BrainLens">Quick start, on this page</td><td data-l="Desktop"><a href="https://github.com/roychowdhuryresearch/BrainLens-Desktop">roychowdhuryresearch/BrainLens-Desktop</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="tools">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>Agent tools</h2>
+      <p>Connect one MCP server, <code>brainlens-mcp</code>, to the client you already use.</p>
+    </div>
+    <div class="sec__body">
+      <p>Its seven tools share the same local workspace as the Reader. The accompanying skill describes how to interpret signal quality, reference, sampling limits and reviewer attribution. <a href="https://github.com/zyp5511/BrainLens/blob/main/skills/brainlens/SKILL.md">Agent skill</a></p>
+      <div class="plate scrollx">
+        <table class="tbl tbl--wrap">
+          <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>inspect_case</code></td><td>Discover workspace cases and inputs, PyHFO engine health, recording headers, shafts, 3D coordinates, and per-recording provenance; import external anatomy sidecars (with source and patient-native flag) for registered cases.</td></tr>
+            <tr><td><code>analyze_case</code></td><td>Run full-coverage QC, zero-phase SOS prep, PyHFO detection (<code>STE</code>/<code>MNI</code>/<code>HIL</code>), cross-shaft synchrony stratification, and optional ONNX scoring with immutable stage caching.</td></tr>
+            <tr><td><code>query_evidence</code></td><td>Retrieve focal vs burst rankings, symmetric branch sensitivity diffs, unpooled cross-recording concordance, quiet control windows, overlay concordance, cohort summaries, per-contact evidence maps (descriptive convergence), ictal EI, reader agreement over frozen review sets, waveform similarity searches, per-channel trend overviews and the admission timeline across files.</td></tr>
+            <tr><td><code>render_evidence_card</code></td><td>Export publication-grade 3-panel Clinical Triad PNGs, 2-panel 3D/Axial SEEG spatial figures, per-contact evidence-map heatmaps, and ictal EI figures.</td></tr>
+            <tr><td><code>open_workbench</code></td><td>Launch or focus the local Workbench UI, navigate open tabs via SSE, read and resolve clinician annotations on the MDT Case Sheet, or wait in Co-Review standby.</td></tr>
+            <tr><td><code>record_judgment</code></td><td>Persist deduplicated, role-attributed verdicts (clinician, researcher, engineering rehearsal, agent), clips, clinical questions, source-cited external SOZ/Resected overlays, and external anatomy labels.</td></tr>
+            <tr><td><code>export_or_protocol</code></td><td>Export per-run MDT Case Discussion Sheets (HTML/PDF), MDT slide decks (PPTX), offline MDT case packages, BIDS <code>*_events.tsv</code>, or annotated EDF+ and CSV for EEG readers, with optional de-identification for sharing. Save Group Protocols, run Multi-Patient Cohorts, freeze review sets, and export reader-agreement reports.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="more">
+        <summary>Supported formats, references and signal limits</summary>
+        <div class="plate scrollx">
+          <table class="tbl tbl--wrap">
+            <thead><tr><th>Capability</th><th>Behavior</th></tr></thead>
+            <tbody>
+              <tr><td style="white-space:normal">Recording formats</td><td><code>.edf</code>, <code>.bdf</code>, <code>.fif</code> / <code>.fif.gz</code>, BrainVision (<code>.vhdr</code>/<code>.eeg</code>/<code>.vmrk</code>), and BIDS iEEG/EEG directories with <code>*_channels.tsv</code> and <code>*_brainlens.json</code>.</td></tr>
+              <tr><td style="white-space:normal">Vendor recordings</td><td>Opened natively with companion files bound into integrity checks: Nihon Kohden (<code>.EEG</code>), Persyst (<code>.lay</code>), EEGLAB (<code>.set</code>), Neuroscan (<code>.cnt</code>), Compumedics Curry 7/8, GDF and Nicolet (<code>.data</code>); Micromed (<code>.TRC</code>) with <code>pip install "brainlens[micromed]"</code>. Natus/XLTEK: export EDF+ from NeuroWorks.</td></tr>
+              <tr><td style="white-space:normal">Long and discontinuous recordings</td><td>Multi-gigabyte files are hashed once and read by window; EDF+D / BDF+D gaps are kept in true time and never bridged by filters or detectors. A trend overview, an admission timeline across files and multi-segment analysis help you choose what to review.</td></tr>
+              <tr><td style="white-space:normal">Fast ripple (250–450 Hz)</td><td>Enabled only when both recording Nyquist and documented hardware lowpass support it (<code>fs ≥ 577 Hz</code>); honestly reported unavailable otherwise.</td></tr>
+              <tr><td style="white-space:normal">ONNX eHFO model</td><td>Requires 10–500 Hz spectrogram support (<code>fs ≥ 2000 Hz</code>). At 1024 Hz, <code>artifact</code> and <code>spike</code> run normally while <code>ehfo</code> is explicitly reported as unavailable, never 0.</td></tr>
+              <tr><td style="white-space:normal">Reference and ranking</td><td>Guards against double-differencing already-bipolar recordings; excludes 0-event channels from top rankings; never pools rates across separate recordings.</td></tr>
+              <tr><td style="white-space:normal">Role and provenance separation</td><td>Clinician verdicts, researcher notes, rehearsal clicks, and AI agent assessments are tracked separately; per-recording provenance is never cross-contaminated across datasets.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="docs">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>Documentation</h2>
+      <p>Guides live in the repository.</p>
+    </div>
+    <div class="sec__body">
+      <div class="doclinks">
+        <div>
+          <b>Read recordings</b>
+          <ul>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/long-recordings.md">Large files and admission timelines</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/vendor-formats.md">Native vendor formats</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/reader-conventions.md">Reader controls and calibration</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/video-sync.md">Synchronized video</a></li>
+          </ul>
+        </div>
+        <div>
+          <b>Review evidence</b>
+          <ul>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/evidence-map.md">HFO, IED and ictal evidence maps</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/imaging.md">MRI and CT views</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/anatomy-labels.md">Anatomical labels</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/reader-agreement.md">Independent reader agreement</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/mdt-slides.md">Case slides and offline packages</a></li>
+          </ul>
+        </div>
+        <div>
+          <b>Run BrainLens</b>
+          <ul>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/deployment.md">Local, Docker and offline installation</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/docs/i18n.md">Display language</a></li>
+            <li><a href="https://github.com/zyp5511/BrainLens/blob/main/CHANGELOG.md">Release history</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Included datasets</h3>
+      <ul>
+        <li><code>inputs/synthetic_seeg.edf</code>: 6-channel 2000 Hz synthetic engineering recording, CC0, bundled.</li>
+        <li><code>inputs/HUP134/</code>: public CC0 clinical SEEG, OpenNeuro <a href="https://openneuro.org/datasets/ds004100">ds004100</a> v1.1.3, 1024 Hz, 83 SEEG + 2 EKG. Sidecars, fsaverage coordinates and provenance are bundled; raw recordings are not.</li>
+        <li><code>inputs/ZurichHFO/</code>: public CC0 iEEG, OpenNeuro <a href="https://openneuro.org/datasets/ds003498">ds003498</a>, 2000 Hz BrainVision. Sidecars and published bipolar pairs are bundled; the raw recording is not.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="scope">
+  <div class="wrap sec__grid">
+    <div class="sec__head">
+      <h2>Clinical scope and license</h2>
+    </div>
+    <div class="sec__body">
+      <div class="note">
+        <p><strong>Research and clinical decision-support scope.</strong> BrainLens is <strong>not a medical device</strong> and does not establish seizure onset zones (SOZ) or surgical resection boundaries. All automated counts and classifier scores require visual verification alongside ictal EEG, MRI/PET anatomy, neuropsychology, and electrode coverage by qualified clinicians.</p>
+      </div>
+      <p>Released under the <a href="https://github.com/zyp5511/BrainLens/blob/main/LICENSE">MIT License</a>. Bundled example fixtures retain their documented CC0 dedications.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="next">
+  <div class="wrap">
+    <a href="https://github.com/zyp5511/BrainLens">
+      <small>Open source, from the PyHFO team, Roychowdhury Lab, UCLA</small>
+      <b>Get BrainLens on GitHub</b>
+    </a>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span>iEEG research at the UCLA Roychowdhury Lab</span>
+    <span><a href="../">Lab projects</a> &nbsp; <a href="../omni-ieeg/">Omni-iEEG</a> &nbsp; <a href="../phase/">PHASE</a></span>
+  </div>
+</footer>
+
+<script src="../assets/v2/js/site.js"></script>
+</body>
+</html>
