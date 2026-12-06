@@ -256,7 +256,7 @@ defaults:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
-  exclude: ['robots.txt', 'assets/v2/*', 'omni-ieeg/*', 'phase/*', 'leaderboard/*']
+  exclude: ['robots.txt', 'assets/v2/*', 'omni-ieeg/*', 'phase/*', 'leaderboard/*', 'brainlens/*']
   uglifier_args:
     harmony: true
 
